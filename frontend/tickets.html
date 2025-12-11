@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Tickets - Helpdesk</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-brand">🎓 Helpdesk UTP</div>
+        <div class="nav-menu">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="tickets.html" class="active">Mis Tickets</a>
+            <a href="#" id="adminLink" style="display: none;">Administrador</a>
+        </div>
+        <div class="user-menu">
+            <span id="userName"></span>
+            <button class="btn-logout" onclick="logout()">Cerrar Sesión</button>
+        </div>
+    </nav>
+
+    <!-- Contenido Principal -->
+    <div class="container">
+        <div class="page-header">
+            <h1>🎫 Mis Tickets</h1>
+            <button class="btn-primary" onclick="openCreateModal()">✨ Crear Ticket</button>
+        </div>
+
+        <!-- Filtros -->
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterTickets('all')">Todos</button>
+            <button class="filter-btn" onclick="filterTickets('open')">Abiertos</button>
+            <button class="filter-btn" onclick="filterTickets('in_progress')">En Progreso</button>
+            <button class="filter-btn" onclick="filterTickets('closed')">Cerrados</button>
+        </div>
+
+        <!-- Lista de Tickets -->
+        <div id="tickets-list" class="tickets-list">
+            <div class="loading">Cargando tickets...</div>
+        </div>
+    </div>
+
+    <!-- Modal para crear ticket -->
+    <div id="createTicketModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeCreateModal()">&times;</span>
+            <h2>✨ Crear Nuevo Ticket</h2>
+            
+            <form onsubmit="handleCreateTicket(event)">
+                <div class="form-group">
+                    <label for="title">Título *</label>
+                    <input type="text" id="title" required maxlength="200">
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Descripción *</label>
+                    <textarea id="description" rows="5" required></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="category">Categoría *</label>
+                        <select id="category" required>
+                            <option value="technical">🔧 Técnico</option>
+                            <option value="academic">📚 Académico</option>
+                            <option value="administrative">📋 Administrativo</option>
+                            <option value="other">📝 Otro</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="priority">Prioridad *</label>
+                        <select id="priority" required>
+                            <option value="low">🟢 Baja</option>
+                            <option value="medium" selected>🟡 Media</option>
+                            <option value="high">🟠 Alta</option>
+                            <option value="critical">🔴 Crítica</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeCreateModal()">Cancelar</button>
+                    <button type="submit" class="btn-primary">Crear Ticket</button>
+                </div>
+            </form>
+
+            <div id="message" class="message"></div>
+        </div>
+    </div>
+
+    <!-- Modal para ver detalles del ticket y comentarios -->
+    <div id="ticketDetailModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <span class="close" onclick="closeTicketDetail()">&times;</span>
+            <h2>📋 Detalles del Ticket</h2>
+            
+            <div id="ticket-detail-content">
+                <!-- Información del ticket -->
+                <div style="margin-bottom: 30px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                        <h3 id="detail-title"></h3>
+                        <span id="detail-status" class="badge"></span>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                        <div>
+                            <strong>📊 Prioridad:</strong>
+                            <span id="detail-priority" class="priority"></span>
+                        </div>
+                        <div>
+                            <strong>📁 Categoría:</strong>
+                            <span id="detail-category"></span>
+                        </div>
+                        <div>
+                            <strong>📅 Creado:</strong>
+                            <span id="detail-created"></span>
+                        </div>
+                        <div>
+                            <strong>🔄 Actualizado:</strong>
+                            <span id="detail-updated"></span>
+                        </div>
+                    </div>
+                    
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 10px;">
+                        <strong>📝 Descripción:</strong>
+                        <p id="detail-description" style="margin-top: 10px;"></p>
+                    </div>
+                </div>
+                
+                <!-- Sección de comentarios -->
+                <div style="border-top: 2px solid #e0e0e0; padding-top: 20px;">
+                    <h3 style="margin-bottom: 20px;">💬 Comentarios</h3>
+                    
+                    <!-- Lista de comentarios -->
+                    <div id="comments-list" style="max-height: 300px; overflow-y: auto; margin-bottom: 20px;">
+                        <div class="loading">Cargando comentarios...</div>
+                    </div>
+                    
+                    <!-- Formulario para agregar comentario -->
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 10px;">
+                        <h4 style="margin-bottom: 15px;">✍️ Agregar Comentario</h4>
+                        <textarea 
+                            id="comment-text" 
+                            rows="3" 
+                            placeholder="Escribe tu comentario aquí..."
+                            style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-family: inherit; resize: vertical;"
+                        ></textarea>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                <input type="checkbox" id="is-internal-comment">
+                                <span>🔒 Nota interna (solo agentes)</span>
+                            </label>
+                            <button class="btn-primary" onclick="submitComment()" style="width: auto; padding: 10px 24px;">
+                                Enviar Comentario
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="detail-message" class="message"></div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/tickets.js"></script>
+    <script src="js/comments.js"></script>
+</body>
+</html>

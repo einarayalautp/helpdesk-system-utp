@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Helpdesk</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">🎓 Helpdesk UTP</div>
+        <div class="nav-menu">
+            <a href="dashboard.html" class="active">Dashboard</a>
+            <a href="tickets.html">Mis Tickets</a>
+            <div class="user-menu">
+                <span id="userName">Usuario</span>
+                <button onclick="logout()" class="btn-logout">Cerrar Sesión</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>📊 Dashboard</h1>
+            <button onclick="window.location.href='tickets.html?action=create'" class="btn-primary">
+                ➕ Crear Nuevo Ticket
+            </button>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <h3>Total de Tickets</h3>
+                <p class="stat-number" id="totalTickets">0</p>
+            </div>
+            <div class="stat-card open">
+                <h3>Abiertos</h3>
+                <p class="stat-number" id="openTickets">0</p>
+            </div>
+            <div class="stat-card progress">
+                <h3>En Progreso</h3>
+                <p class="stat-number" id="progressTickets">0</p>
+            </div>
+            <div class="stat-card closed">
+                <h3>Cerrados</h3>
+                <p class="stat-number" id="closedTickets">0</p>
+            </div>
+        </div>
+
+        <div class="recent-tickets">
+            <h2>Tickets Recientes</h2>
+            <div id="recentTicketsList" class="tickets-list">
+                <p class="loading">Cargando tickets...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
